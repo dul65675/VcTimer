@@ -1,0 +1,47 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "VoiceChatTimer"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local timer = Instance.new("TextLabel")
+timer.Size = UDim2.fromOffset(110, 32)
+timer.Position = UDim2.new(1, -120, 0, 10)
+timer.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+timer.TextColor3 = Color3.new(1, 1, 1)
+timer.TextSize = 18
+timer.Font = Enum.Font.GothamBold
+timer.Text = "VC : OFF"
+timer.Parent = gui
+
+Instance.new("UICorner", timer)
+
+local started = false
+local audioInput = player:WaitForChild("AudioDeviceInput", 30)
+
+if not audioInput then
+    timer.Text = "VC indisponible"
+    return
+end
+
+while not started do
+    if audioInput.Active and not audioInput.Muted then
+        started = true
+    else
+        timer.Text = "VC : OFF"
+        task.wait(0.2)
+    end
+end
+
+for remaining = 300, 0, -1 do
+    timer.Text = string.format("%02d:%02d",
+        math.floor(remaining / 60),
+        remaining % 60
+    )
+    task.wait(1)
+end
+
+timer.Text = "TERMINÉ"
+timer.TextColor3 = Color3.fromRGB(0, 255, 100)
